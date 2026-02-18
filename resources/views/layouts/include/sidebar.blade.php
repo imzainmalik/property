@@ -24,11 +24,6 @@
                     <li>
                         <a href="{{ route('admin.tenants.index') }}" class="menu-item nav-item nav-link"><img
                                 src="{{ asset('assets/images/menu-icon3.svg') }}" alt=""> Tenants </a>
-                        <!-- <ul class="submenu">
-                        <li><a href="#">Team</a></li>
-                        <li><a href="#">History</a></li>
-                        <li><a href="#">Vision</a></li>
-                    </ul> -->
                     </li>
 
                     <li>
@@ -38,19 +33,19 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{route('admin.billing.index')}}" class="nav-item nav-link"><img
+                        <a href="{{ route('admin.billing.index') }}" class="nav-item nav-link"><img
                                 src="{{ asset('assets/images/menu-icon4.svg') }}" alt="">
                             Billing
                         </a>
                     </li>
                     <li>
-                        <a href="{{route('admin.maintenance.index')}}" class="nav-item nav-link"><img
+                        <a href="{{ route('admin.maintenance.index') }}" class="nav-item nav-link"><img
                                 src="{{ asset('assets/images/menu-icon5.svg') }}" alt="">
                             Maintenance
                         </a>
                     </li>
                     <li>
-                        <a href="{{route('admin.vendors.index')}}" class="nav-item nav-link"><img
+                        <a href="{{ route('admin.vendors.index') }}" class="nav-item nav-link"><img
                                 src="{{ asset('assets/images/menu-icon5.svg') }}" alt="">
                             Maintenance Vendors
                         </a>
@@ -62,7 +57,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="javascript:;" class="nav-item nav-link"><img
+                        <a href="{{route('admin.report.index')}}" class="nav-item nav-link"><img
                                 src="{{ asset('assets/images/menu-icon7.svg') }}" alt="">
                             Reports
                         </a>

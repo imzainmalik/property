@@ -7,23 +7,35 @@ use App\Models\Property;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
+use Symfony\Component\Mailer\Messenger\SendEmailMessage;
 
 class MaintenanceController extends Controller
 {
-    public function index()
+    public function index(Request $filer)
     {
-        $requests = MaintenanceRequest::with([
-            'property',
-            'unit',
-            'tenant',
-            'assignment.vendor'
-        ])->latest()->paginate(20);
+        if ($filer->has('property')) {
+            $requests = MaintenanceRequest::with([
+                'property',
+                'unit',
+                'tenant',
+                'assignment.vendor'
+            ])->where('property_id', $filer->property)->paginate(20);
+        } else {
+            $requests = MaintenanceRequest::with([
+                'property',
+                'unit',
+                'tenant',
+                'assignment.vendor'
+            ])->latest()->paginate(20);
+        }
+
 
         $totalOpen = MaintenanceRequest::where('status', 'open')->count();
         $totalInProgress = MaintenanceRequest::where('status', 'in_progress')->count();
         $totalCompleted = MaintenanceRequest::where('status', 'completed')->count();
         $totalCost = MaintenanceRequest::sum('actual_cost');
         $vendors = Vendor::all();
+        $allProperties = Property::where('status', 0)->get();
         return view('admin.maintenance.index', get_defined_vars());
     }
 
@@ -56,13 +68,14 @@ class MaintenanceController extends Controller
         return redirect()->route('admin.maintenance.index')->with('success', 'Maintenance request created');
     }
 
-    public function assignVendor(MaintenanceRequest $maintenance)
+    public function assignVendor($maintenance_id, Request $request)
     {
-        dd($maintenance);
+        // dd($request->all(), $maintenance);
         $request->validate([
             'vendor_id' => 'required|exists:vendors,id'
         ]);
-         $old = $maintenance->getOriginal();
+        $maintenance = MaintenanceRequest::findorfail($maintenance_id);
+        $old = $maintenance->getOriginal();
         // If already assigned → update
         if ($maintenance->assignment) {
 
@@ -73,44 +86,42 @@ class MaintenanceController extends Controller
             ]);
 
             $action = "Vendor reassigned";
+            logActivity($action, $maintenance, $old);
         } else {
-            dd($maintenance);
+            // dd($maintenance);
             $maintenance->assignment()->create([
                 'vendor_id' => $request->vendor_id,
                 'assigned_at' => now(),
-                 'maintenance_request_id' => $maintenance->id
+                'maintenance_request_id' => $maintenance->id
             ]);
 
             $action = "Vendor assigned";
+
+            logActivity($action, $maintenance, $old);
         }
 
         // Update status
         $maintenance->update(['status' => 'in_progress']);
 
-        // Log entry
-        $maintenance->logs()->create([
-            'action' => 'assigned',
-            'description' => $action
-                . ' to vendor ID: ' . $request->vendor_id
-        ]);
-
-        logActivity('updated', $maintenance, $old);
+        logActivity($action, $maintenance, $old);
         return back()->with('success', 'Vendor assigned successfully');
     }
 
 
-    public function updateStatus(Request $request, MaintenanceRequest $maintenance)
+    public function updateStatus(Request $request, $maintenance_id)
     {
+        // dd($request->all());
+        $maintenance = MaintenanceRequest::findorfail($maintenance_id);
+        $old = $maintenance->getOriginal();
         $maintenance->update([
             'status' => $request->status,
             'actual_cost' => $request->actual_cost,
             'completed_at' => $request->status == 'completed' ? now() : null,
         ]);
+        $action = "Maintenance rwquest updated";
+        // dd($maintenance);
+        logActivity($action, $maintenance, $old);
 
-        $maintenance->logs()->create([
-            'action' => 'status_updated',
-            'description' => 'Status changed to ' . $request->status
-        ]);
         return back()->with('success', 'Status updated');
     }
 }

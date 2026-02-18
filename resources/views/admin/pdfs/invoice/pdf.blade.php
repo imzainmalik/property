@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="utf-8">
     <title>Invoice PDF</title>
@@ -88,114 +89,116 @@
         }
     </style>
 </head>
+
 <body>
 
-@php
-    $paidAmount = $invoice->payments->sum('amount');
-    $balance = $invoice->amount - $paidAmount;
-@endphp
+    @php
+        $paidAmount = $invoice->payments->sum('amount');
+        $balance = $invoice->amount - $paidAmount;
+    @endphp
 
-<div class="container">
+    <div class="container">
 
-    <!-- HEADER -->
-    <div class="header">
-        <div class="company-info">
-            <h2>Your Company Name</h2>
-            <p>
-                123 Business Street<br>
-                City, Country<br>
-                Phone: +123456789
-            </p>
+        <!-- HEADER -->
+        <div class="header">
+            <div class="company-info">
+                <h2>Your Company Name</h2>
+                <p>
+                    123 Business Street<br>
+                    City, Country<br>
+                    Phone: +123456789
+                </p>
+            </div>
+
+            <div class="invoice-info">
+                <h2>INVOICE</h2>
+                <p>
+                    Invoice #: {{ $invoice->invoice_number }}<br>
+                    Issue Date: {{ \Carbon\Carbon::parse($invoice->issue_date)->format('d M Y') }}<br>
+                    Due Date: {{ \Carbon\Carbon::parse($invoice->due_date)->format('d M Y') }}<br>
+
+                    Status:
+                    <span class="{{ $invoice->status == 'paid' ? 'status-paid' : 'status-overdue' }}">
+                        {{ ucfirst($invoice->status) }}
+                    </span>
+                </p>
+            </div>
+
+            <div class="clear"></div>
         </div>
 
-        <div class="invoice-info">
-            <h2>INVOICE</h2>
-            <p>
-                Invoice #: {{ $invoice->invoice_number }}<br>
-                Issue Date: {{ \Carbon\Carbon::parse($invoice->issue_date)->format('d M Y') }}<br>
-                Due Date: {{ \Carbon\Carbon::parse($invoice->due_date)->format('d M Y') }}<br>
+        <!-- TENANT -->
+        <div class="section">
+            <h4>Billed To:</h4>
+            <div class="box">
+                <strong>{{ $invoice->tenancy->tenant->name ?? '' }}</strong><br>
+                {{ $invoice->tenancy->tenant->email ?? '' }}<br>
+                {{ $invoice->tenancy->tenant->phone ?? '' }}
+            </div>
+        </div>
 
-                Status:
-                <span class="{{ $invoice->status == 'paid' ? 'status-paid' : 'status-overdue' }}">
-                    {{ ucfirst($invoice->status) }}
-                </span>
-            </p>
+        <!-- PROPERTY -->
+        <div class="section">
+            <h4>Property Details:</h4>
+            <div class="box">
+                {{ $invoice->tenancy->property->name ?? '' }}<br>
+                {{ $invoice->tenancy->property->address ?? '' }}<br>
+                Lease:
+                {{ $invoice->lease->start_date ?? '' }}
+                -
+                {{ $invoice->lease->end_date ?? '' }}
+            </div>
+        </div>
+
+        <!-- INVOICE TABLE -->
+        <div class="section">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th width="120" class="text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Monthly Rent</td>
+                        <td class="text-right">
+                            ${{ number_format($invoice->amount, 2) }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TOTALS -->
+        <div class="total-box">
+            <table>
+                <tr>
+                    <td>Total:</td>
+                    <td class="text-right">${{ number_format($invoice->amount, 2) }}</td>
+                </tr>
+                <tr>
+                    <td>Paid:</td>
+                    <td class="text-right">${{ number_format($paidAmount, 2) }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Balance:</strong></td>
+                    <td class="text-right">
+                        <strong>${{ number_format($balance, 2) }}</strong>
+                    </td>
+                </tr>
+            </table>
         </div>
 
         <div class="clear"></div>
-    </div>
 
-    <!-- TENANT -->
-    <div class="section">
-        <h4>Billed To:</h4>
-        <div class="box">
-            <strong>{{ $invoice->tenancy->tenant->name ?? '' }}</strong><br>
-            {{ $invoice->tenancy->tenant->email ?? '' }}<br>
-            {{ $invoice->tenancy->tenant->phone ?? '' }}
+        <!-- FOOTER -->
+        <div class="footer">
+            This is a computer-generated invoice. No signature required.
         </div>
+
     </div>
-
-    <!-- PROPERTY -->
-    <div class="section">
-        <h4>Property Details:</h4>
-        <div class="box">
-            {{ $invoice->tenancy->property->name ?? '' }}<br>
-            {{ $invoice->tenancy->property->address ?? '' }}<br>
-            Lease:
-            {{ $invoice->lease->start_date ?? '' }}
-            -
-            {{ $invoice->lease->end_date ?? '' }}
-        </div>
-    </div>
-
-    <!-- INVOICE TABLE -->
-    <div class="section">
-        <table>
-            <thead>
-                <tr>
-                    <th>Description</th>
-                    <th width="120" class="text-right">Amount</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Monthly Rent</td>
-                    <td class="text-right">
-                        ${{ number_format($invoice->amount, 2) }}
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <!-- TOTALS -->
-    <div class="total-box">
-        <table>
-            <tr>
-                <td>Total:</td>
-                <td class="text-right">${{ number_format($invoice->amount,2) }}</td>
-            </tr>
-            <tr>
-                <td>Paid:</td>
-                <td class="text-right">${{ number_format($paidAmount,2) }}</td>
-            </tr>
-            <tr>
-                <td><strong>Balance:</strong></td>
-                <td class="text-right">
-                    <strong>${{ number_format($balance,2) }}</strong>
-                </td>
-            </tr>
-        </table>
-    </div>
-
-    <div class="clear"></div>
-
-    <!-- FOOTER -->
-    <div class="footer">
-        This is a computer-generated invoice. No signature required.
-    </div>
-
-</div>
 
 </body>
+
 </html>

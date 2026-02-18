@@ -33,11 +33,11 @@
                                 </thead>
 
                                 <tbody>
-                                    @foreach ($invoices as $invoice)
+                                    @foreach ($invoices as $invoice) 
                                         <tr>
                                             <td>#{{ $invoice->invoice_number }}</td>
-                                            <td>{{ $invoice->lease->tenancy->tenant->name }}</td>
-                                            <td>{{ $invoice->lease->tenancy->unit->property->name }}</td>
+                                            <td>{{ $invoice->lease->tenancy->tenant->name ?? '--' }}</td>
+                                            <td>{{ $invoice->lease->tenancy->unit->property->name ?? '--' }}</td>
                                             <td>${{ $invoice->amount }}</td>
                                             <td>${{ $invoice->balance }}</td>
                                             <td>
